@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suis-je un étudiant ou un expert ? | Diagnostic Personal Branding</title>
+<meta name="description" content="Quiz interactif : découvrez votre positionnement sur le spectre étudiant/expert et recevez des recommandations personnalisées pour construire votre marque personnelle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700;9..144,900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f0f1a;
+  --text: #e8e6e3;
+  --text-muted: rgba(255,255,255,0.55);
+  --text-faint: rgba(255,255,255,0.3);
+  --text-ghost: rgba(255,255,255,0.12);
+  --surface: rgba(255,255,255,0.03);
+  --border: rgba(255,255,255,0.06);
+  --accent: #8B5CF6;
+  --accent-glow: rgba(139,92,246,0.3);
+  --blue: #3B82F6;
+  --cyan: #06B6D4;
+  --purple: #8B5CF6;
+  --amber: #F59E0B;
+  --red: #EF4444;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  min-height: 100vh;
+}
+
+/* INTRO */
+.screen { display: none; }
+.screen.active { display: block; }
+
+.intro {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 85vh;
+}
+
+.intro-icon {
+  font-size: 64px;
+  margin-bottom: 28px;
+  filter: drop-shadow(0 0 24px var(--accent-glow));
+}
+
+.intro h1 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 18px;
+  background: linear-gradient(135deg, #fff 0%, #c4b5fd 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.intro-desc {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--text-muted);
+  max-width: 440px;
+  margin-bottom: 12px;
+}
+
+.intro-credit {
+  font-size: 12px;
+  color: var(--text-faint);
+  font-style: italic;
+  margin-bottom: 36px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 16px 48px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-body);
+  box-shadow: 0 4px 24px var(--accent-glow);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px var(--accent-glow);
+}
+
+.intro-time {
+  font-size: 11px;
+  color: rgba(255,255,255,0.2);
+  margin-top: 20px;
+}
+
+/* QUIZ */
+.quiz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-top: 12px;
+}
+
+.btn-back {
+  background: none;
+  border: none;
+  color: var(--text-faint);
+  cursor: pointer;
+  font-size: 13px;
+  font-family: var(--font-body);
+  padding: 4px 0;
+  transition: color 0.2s;
+}
+
+.btn-back:hover:not(:disabled) { color: var(--text-muted); }
+.btn-back:disabled { color: rgba(255,255,255,0.1); cursor: default; }
+
+.quiz-counter {
+  font-size: 12px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-track {
+  width: 100%;
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--cyan));
+  border-radius: 2px;
+  transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+
+.question-area {
+  margin-top: 48px;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.question-area.fading {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.question-text {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 4vw, 26px);
+  font-weight: 500;
+  line-height: 1.4;
+  margin-bottom: 36px;
+  color: #fff;
+}
+
+.options { display: flex; flex-direction: column; gap: 10px; }
+
+.option-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  text-align: left;
+  color: rgba(255,255,255,0.7);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.5;
+  font-family: var(--font-body);
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.option-btn:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.12);
+}
+
+.option-btn.selected {
+  background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(139,92,246,0.08));
+  border-color: rgba(139,92,246,0.4);
+  color: #c4b5fd;
+}
+
+.option-letter {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-faint);
+  margin-top: 1px;
+}
+
+.option-btn.selected .option-letter {
+  background: rgba(139,92,246,0.3);
+  color: #c4b5fd;
+}
+
+/* RESULTS */
+.result-header { text-align: center; margin-bottom: 24px; }
+
+.result-emoji {
+  font-size: 56px;
+  margin-bottom: 12px;
+}
+
+.result-badge {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.result-title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 5vw, 38px);
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+.result-tagline { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+.result-score { font-size: 13px; color: var(--text-faint); }
+
+/* Spectrum */
+.spectrum { margin: 32px 0; }
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.spectrum-label {
+  font-size: 9px;
+  text-align: center;
+  flex: 1;
+  transition: all 0.3s;
+  font-weight: 400;
+  color: rgba(255,255,255,0.25);
+}
+
+.spectrum-label.active { font-weight: 700; }
+
+.spectrum-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--blue) 0%, var(--cyan) 22%, var(--purple) 45%, var(--amber) 68%, var(--red) 100%);
+  opacity: 0.3;
+  position: relative;
+}
+
+.spectrum-fill {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--blue) 0%, var(--cyan) 22%, var(--purple) 45%, var(--amber) 68%, var(--red) 100%);
+  position: relative;
+  margin-top: -12px;
+  transition: clip-path 1.2s cubic-bezier(0.4,0,0.2,1);
+}
+
+.spectrum-cursor {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 3px solid var(--bg);
+  position: relative;
+  margin-top: -4px;
+  transition: left 1.2s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.card-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 500;
+  color: #fff;
+  margin-bottom: 16px;
+}
+
+.card p {
+  font-size: 14px;
+  line-height: 1.75;
+  color: rgba(255,255,255,0.6);
+}
+
+/* Bank card */
+.bank-card { padding: 24px; border-radius: 16px; margin-bottom: 20px; }
+
+.bank-tag {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  margin-bottom: 14px;
+}
+
+.bank-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  color: #fff;
+  margin-bottom: 12px;
+}
+
+.bank-desc {
+  font-size: 14px;
+  line-height: 1.75;
+  color: rgba(255,255,255,0.6);
+}
+
+/* Recommendations */
+.rec-item {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.rec-item:last-child { margin-bottom: 0; }
+
+.rec-num {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.rec-text {
+  font-size: 13px;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.6);
+}
+
+/* Warning */
+.warning-card {
+  background: rgba(239,68,68,0.05);
+  border: 1px solid rgba(239,68,68,0.15);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.warning-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.warning-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--red);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.warning-text {
+  font-size: 13px;
+  line-height: 1.75;
+  color: rgba(255,255,255,0.55);
+}
+
+/* Dimension bars */
+.dim-item { margin-bottom: 16px; }
+.dim-item:last-child { margin-bottom: 0; }
+
+.dim-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.dim-label { font-size: 12px; color: rgba(255,255,255,0.5); }
+
+.dim-score {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.dim-track {
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.dim-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* Radar */
+.radar-container {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0;
+}
+
+.radar-container svg { width: 100%; max-width: 340px; }
+
+/* Footer */
+.result-footer {
+  text-align: center;
+  padding: 20px 0 48px;
+}
+
+.btn-restart {
+  background: rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.5);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 14px 36px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: all 0.2s;
+}
+
+.btn-restart:hover {
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.7);
+}
+
+.footer-credit {
+  font-size: 11px;
+  color: rgba(255,255,255,0.2);
+  margin-top: 20px;
+  line-height: 1.7;
+}
+
+/* Animations */
+.fade-in {
+  animation: fadeIn 0.8s cubic-bezier(0.4,0,0.2,1) forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 480px) {
+  .app { padding: 16px 14px; }
+  .option-btn { padding: 14px 16px; font-size: 13px; }
+  .spectrum-label { font-size: 8px; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- INTRO SCREEN -->
+  <div class="screen active" id="screen-intro">
+    <div class="intro">
+      <div class="intro-icon">🧭</div>
+      <h1>Suis-je un étudiant ou un expert ?</h1>
+      <p class="intro-desc">12 questions pour découvrir votre positionnement authentique sur le spectre étudiant/expert et recevoir des recommandations personnalisées pour construire votre marque personnelle.</p>
+      <p class="intro-credit">Basé sur le chapitre 2 de « Comment démarrer votre marque personnelle »</p>
+      <button class="btn-primary" onclick="startQuiz()">Commencer le diagnostic</button>
+      <p class="intro-time">⏱ Environ 3 minutes</p>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-header">
+      <button class="btn-back" id="btn-back" onclick="goBack()" disabled>← Précédent</button>
+      <span class="quiz-counter" id="quiz-counter">1 / 12</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width: 8.3%"></div>
+    </div>
+    <div class="question-area" id="question-area">
+      <h2 class="question-text" id="question-text"></h2>
+      <div class="options" id="options-container"></div>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="screen" id="screen-result"></div>
+
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const QUESTIONS = [
+  { id:1, cat:"experience", q:"Depuis combien de temps pratiquez-vous votre domaine d'expertise ?", opts:[
+    {l:"Moins d'un an",s:0},{l:"1 à 3 ans",s:1},{l:"3 à 7 ans",s:2},{l:"7 à 15 ans",s:3},{l:"Plus de 15 ans",s:4}]},
+  { id:2, cat:"results", q:"Pouvez-vous citer des résultats concrets et mesurables obtenus pour vous ou vos clients ?", opts:[
+    {l:"Non, je n'ai pas encore de résultats à montrer",s:0},{l:"Quelques résultats modestes, difficiles à quantifier",s:1},{l:"Plusieurs résultats concrets que je peux décrire",s:2},{l:"Des résultats significatifs avec des chiffres précis",s:3},{l:"Un historique impressionnant de résultats vérifiables",s:4}]},
+  { id:3, cat:"recognition", q:"Comment vos pairs (pas votre audience, vos pairs) vous perçoivent-ils ?", opts:[
+    {l:"Ils ne me connaissent pas encore dans ce domaine",s:0},{l:"Quelques-uns savent que je m'y intéresse",s:1},{l:"On me demande parfois mon avis sur le sujet",s:2},{l:"Je suis régulièrement cité ou recommandé par mes pairs",s:3},{l:"Je suis considéré comme une référence dans mon domaine",s:4}]},
+  { id:4, cat:"teaching", q:"Si quelqu'un vous demande « comment faire » dans votre domaine, que répondez-vous ?", opts:[
+    {l:"Je partage ce que j'ai lu ou entendu récemment",s:0},{l:"Je raconte ce que j'ai essayé, avec mes doutes",s:1},{l:"Je peux donner des conseils basés sur mon vécu",s:2},{l:"J'explique le pourquoi derrière mes méthodes",s:3},{l:"Je propose une méthode structurée adaptable à leur situation",s:4}]},
+  { id:5, cat:"errors", q:"Quel est votre rapport aux erreurs dans votre domaine ?", opts:[
+    {l:"Je n'en ai pas encore fait assez pour en tirer des leçons",s:0},{l:"J'en fais régulièrement et j'apprends au fur et à mesure",s:1},{l:"J'ai accumulé des erreurs qui m'ont appris beaucoup",s:2},{l:"Mes erreurs passées sont devenues mes meilleurs enseignements",s:3},{l:"Je peux cartographier les pièges courants et expliquer comment les éviter",s:4}]},
+  { id:6, cat:"content", q:"Si vous deviez créer du contenu demain, sur quoi vous appuieriez-vous ?", opts:[
+    {l:"Sur ce que j'ai lu, vu ou entendu d'autres experts",s:0},{l:"Sur une expérience récente que je suis en train de vivre",s:1},{l:"Sur un mélange de mon vécu et de ce que j'apprends",s:2},{l:"Sur des cas concrets tirés de ma pratique professionnelle",s:3},{l:"Sur des principes que j'ai validés dans des contextes variés",s:4}]},
+  { id:7, cat:"verification", q:"Si quelqu'un vérifiait vos affirmations professionnelles demain, que trouverait-il ?", opts:[
+    {l:"Pas grand-chose, je débute",s:0},{l:"Quelques traces de mon parcours d'apprentissage",s:1},{l:"Des preuves partielles de ce que j'avance",s:2},{l:"Des preuves solides et documentées",s:3},{l:"Un historique complet et vérifiable de mes accomplissements",s:4}]},
+  { id:8, cat:"audience", q:"Pourquoi quelqu'un vous suivrait-il aujourd'hui ?", opts:[
+    {l:"Pour découvrir un sujet en même temps que moi",s:0},{l:"Pour voir les coulisses de mon apprentissage",s:1},{l:"Pour mon point de vue personnel, forgé par l'expérience",s:2},{l:"Pour des conseils actionnables basés sur mes résultats",s:3},{l:"Pour une expertise prouvée qui raccourcit leur chemin",s:4}]},
+  { id:9, cat:"projects", q:"Combien de projets majeurs avez-vous menés à terme dans votre domaine ?", opts:[
+    {l:"Aucun pour l'instant, je suis en phase d'exploration",s:0},{l:"Un ou deux projets personnels ou de petite envergure",s:1},{l:"Plusieurs projets avec des résultats tangibles",s:2},{l:"De nombreux projets, dont certains remarquables",s:3},{l:"Un portefeuille de projets qui parle de lui-même",s:4}]},
+  { id:10, cat:"positioning", q:"Comment vous présentez-vous quand on vous demande ce que vous faites ?", opts:[
+    {l:"Je dis que je m'intéresse à [mon sujet]",s:0},{l:"Je dis que j'apprends et que je documente mon parcours",s:1},{l:"Je décris mon activité mais j'hésite à me dire \"expert\"",s:2},{l:"Je me positionne clairement comme professionnel de mon domaine",s:3},{l:"Mon nom est associé à mon domaine par les autres, pas seulement par moi",s:4}]},
+  { id:11, cat:"ia_test", q:"Si une IA devait écrire votre prochain post, le résultat serait-il identique au vôtre ?", opts:[
+    {l:"Probablement, je partage surtout des connaissances générales",s:0},{l:"Assez proche, mais il manquerait mes réactions personnelles",s:1},{l:"Non, j'ajoute des anecdotes que l'IA ne connaît pas",s:2},{l:"Impossible, mon contenu repose sur des cas précis et datés",s:3},{l:"L'IA ne pourrait jamais reproduire la spécificité de mon vécu",s:4}]},
+  { id:12, cat:"honesty", q:"En toute honnêteté, quand vous conseillez quelqu'un dans votre domaine, d'où vient votre savoir ?", opts:[
+    {l:"De ce que j'ai appris récemment (livres, formations, podcasts)",s:0},{l:"D'un mélange de théorie et de premières expérimentations",s:1},{l:"De mon expérience directe, complétée par de la veille",s:2},{l:"Principalement de mon vécu professionnel concret",s:3},{l:"D'années de pratique dans des contextes variés et exigeants",s:4}]}
+];
+
+const CAT_LABELS = {
+  experience:"Expérience", results:"Résultats", recognition:"Reconnaissance",
+  teaching:"Transmission", errors:"Sagesse des erreurs", content:"Source du contenu",
+  verification:"Vérifiabilité", audience:"Valeur audience", projects:"Projets réalisés",
+  positioning:"Positionnement", ia_test:"Test IA", honesty:"Source du savoir"
+};
+
+const PROFILES = [
+  { id:"etudiant-pur", label:"Étudiant pur", range:[0,9], color:"#3B82F6", emoji:"🌱",
+    tagline:"Vous partez de zéro et c'est votre force",
+    desc:"Vous êtes au tout début de votre parcours dans ce domaine. Vous n'avez pas encore de résultats à montrer, pas de reconnaissance externe, pas d'expérience significative. C'est exactement la position d'Inoxtag quand il a annoncé son projet Everest : un débutant total qui assume pleinement son statut.",
+    bank:"Banque d'intérêts",
+    bankDesc:"Votre banque d'intérêts est votre outil principal. Documentez tout : ce que vous lisez, ce que vous testez, les erreurs que vous faites, les questions qui vous obsèdent. Votre audience ne vous suivra pas pour vos conseils (vous n'en avez pas encore), mais pour votre aventure. Chaque découverte, chaque échec, chaque moment de doute est du contenu authentique.",
+    recs:[
+      "Assumez votre statut de débutant dans chaque contenu que vous publiez. Ne laissez aucune ambiguïté.",
+      "Documentez votre apprentissage en temps réel : les livres que vous lisez, les formations que vous suivez, les expériences que vous tentez.",
+      "Partagez vos échecs autant que vos progrès. Votre audience s'identifie à vos difficultés, pas à une image de perfection.",
+      "Posez-vous chaque semaine les cinq questions de la banque d'intérêts et publiez les réponses.",
+      "Identifiez trois experts de votre domaine et étudiez leur parcours. Citez-les quand vous partagez leurs idées plutôt que de les présenter comme les vôtres.",
+      "Ne vendez rien pour l'instant. Construisez d'abord la confiance. Le business viendra quand votre banque sera suffisamment riche.",
+      "Trouvez un « Everest personnel » : un objectif ambitieux et public que vous documentez étape par étape."],
+    warn:"Le piège à éviter absolument : prétendre être expert alors que vous ne l'êtes pas. Le « fake it until you make it » détruit la confiance de manière irréparable. Soyez l'étudiant le plus honnête et le plus engagé possible."},
+  { id:"etudiant-avance", label:"Étudiant avancé", range:[10,18], color:"#06B6D4", emoji:"🌿",
+    tagline:"Vous avez commencé à accumuler de la matière",
+    desc:"Vous n'êtes plus un débutant total, mais vous n'avez pas encore suffisamment de victoires pour revendiquer le statut d'expert. Vous avez des premières expériences, quelques résultats modestes, un début de parcours documentable. C'est la position de Yann Leonardi quand il a commencé à publier sur le marketing en venant de l'ingénierie du son.",
+    bank:"Banque d'intérêts (avec amorce de crédibilité)",
+    bankDesc:"Votre banque d'intérêts reste votre outil principal, mais vous pouvez commencer à y injecter les premières preuves de votre parcours. Vos expérimentations ont produit des premiers résultats, même modestes. Documentez-les avec précision : dates, chiffres, contexte. Ces premières briques de crédibilité sont précieuses.",
+    recs:[
+      "Continuez à documenter votre apprentissage, mais commencez à structurer vos découvertes en enseignements.",
+      "Transformez vos premières erreurs en études de cas. Décrivez ce que vous avez tenté, pourquoi ça n'a pas marché, et ce que vous en avez tiré.",
+      "Commencez à quantifier vos résultats, même modestes. « J'ai obtenu X en faisant Y » vaut mieux que « j'ai essayé Y ».",
+      "Créez du contenu qui mélange ce que vous apprenez et ce que vous expérimentez. La combinaison théorie vécue + pratique testée est très engageante.",
+      "Cherchez vos premiers retours externes : commentaires de professionnels, premières collaborations, premières demandes de conseil.",
+      "Identifiez les sujets où votre expérience commence à dépasser celle d'un simple débutant. Ce sont vos zones de contenu prioritaires.",
+      "Gardez un journal hebdomadaire de votre progression. Dans un an, il sera la preuve de votre transformation."],
+    warn:"Le piège à ce stade : confondre enthousiasme et expertise. Vous commencez à en savoir plus que la moyenne, mais cela ne fait pas de vous un expert. Continuez à citer vos sources et à reconnaître les limites de votre expérience."},
+  { id:"hybride", label:"Profil hybride", range:[19,27], color:"#8B5CF6", emoji:"🔄",
+    tagline:"Expert dans un domaine, étudiant dans un autre",
+    desc:"Vous avez une vraie expertise dans certains aspects de votre domaine, mais vous êtes encore en apprentissage dans d'autres. C'est la position la plus courante et la plus honnête. Comme Benjamin Chaminade, expert en management mais étudiant en Personal Branding. Ou comme Frédéric Mazzella, expert en tech mais étudiant dans le mécénat.",
+    bank:"Les deux banques en parallèle",
+    bankDesc:"Vous devez alimenter les deux banques simultanément. Votre banque de crédibilité couvre vos zones d'expertise prouvée. Votre banque d'intérêts couvre vos zones d'apprentissage. La clé est de tracer une ligne claire entre les deux dans votre communication. Quand vous parlez de vos zones d'expertise, appuyez-vous sur des preuves. Quand vous parlez de vos zones d'apprentissage, assumez votre posture d'étudiant.",
+    recs:[
+      "Cartographiez précisément vos zones d'expertise et vos zones d'apprentissage. Soyez honnête sur la frontière entre les deux.",
+      "Dans vos zones d'expertise : appuyez-vous sur votre banque de crédibilité. Citez des cas, des chiffres, des résultats vérifiables.",
+      "Dans vos zones d'apprentissage : adoptez explicitement la posture de l'étudiant. Dites « je découvre », « je teste », « je ne suis pas encore sûr ».",
+      "Utilisez votre expertise dans un domaine comme levier de crédibilité pour explorer l'autre.",
+      "Ne laissez jamais votre audience confondre vos deux zones. Un contenu = un positionnement clair (expert ou étudiant).",
+      "Créez du contenu qui fait le pont entre vos deux zones. C'est souvent votre angle le plus original.",
+      "Investissez activement dans vos zones d'apprentissage pour qu'elles deviennent progressivement des zones d'expertise.",
+      "Votre dualité est votre force : vous comprenez ce que vit un débutant tout en apportant la rigueur d'un expert."],
+    warn:"Le piège à ce stade : laisser votre expertise dans un domaine vous faire croire que vous êtes aussi expert dans l'autre. L'humilité stratégique renforce votre crédibilité globale. Prétendre tout maîtriser la détruit."},
+  { id:"expert-emergent", label:"Expert émergent", range:[28,37], color:"#F59E0B", emoji:"⭐",
+    tagline:"Votre crédibilité commence à parler pour vous",
+    desc:"Vous avez accumulé suffisamment de victoires, de résultats et de reconnaissance pour que votre positionnement d'expert soit crédible. Vous n'êtes peut-être pas encore la référence absolue de votre domaine, mais vous avez des preuves solides. C'est la position d'Ali Abdaal quand il a commencé à enseigner la productivité, ou de Chiara Ferragni avant son explosion mondiale.",
+    bank:"Banque de crédibilité (prioritaire)",
+    bankDesc:"Votre banque de crédibilité est votre outil principal. Chaque contenu que vous publiez devrait s'appuyer sur un élément de cette banque : un cas client, un résultat obtenu, une erreur coûteuse transformée en sagesse. Si un contenu pourrait être écrit par une IA sans avoir vécu votre expérience, il n'utilise pas assez votre banque.",
+    recs:[
+      "Faites l'inventaire complet de votre banque de crédibilité. Visez un minimum de 15 à 20 éléments solides et vérifiables.",
+      "Commencez à enseigner, pas seulement à raconter. Codifiez vos apprentissages en méthodes ou frameworks.",
+      "Chaque contenu doit contenir au moins un élément que seul vous pouvez apporter : une anecdote datée, un chiffre de votre expérience.",
+      "Cherchez activement la reconnaissance externe : invitations, témoignages clients, citations par des pairs.",
+      "Construisez votre histoire d'origine (contexte, tournant, mission) et utilisez-la comme fil rouge.",
+      "Commencez à refuser les sujets hors de votre zone d'expertise. Dire « ce n'est pas mon domaine » renforce votre crédibilité.",
+      "Appliquez le test IA à chaque contenu : « Est-ce qu'un outil IA pourrait écrire la même chose sans avoir vécu ce que j'ai vécu ? »",
+      "Documentez vos méthodes et vos processus. Vous passez du stade « je raconte » au stade « je transmets »."],
+    warn:"Le piège à ce stade : se reposer sur ses lauriers ou exagérer ses accomplissements. Votre banque de crédibilité est bonne mais pas encore exceptionnelle. Continuez à accomplir des choses remarquables en parallèle de votre production de contenu."},
+  { id:"expert-etabli", label:"Expert établi", range:[38,48], color:"#EF4444", emoji:"🏔️",
+    tagline:"Votre nom est synonyme de votre expertise",
+    desc:"Vous avez des années de pratique, des résultats impressionnants et vérifiables, une reconnaissance externe solide et la capacité d'enseigner vos méthodes de manière structurée. Vous êtes la personne que votre audience veut devenir. C'est la position de MKBHD dans la tech, de Gary Vaynerchuk dans le marketing digital, ou de Mathis Dumas dans l'alpinisme.",
+    bank:"Banque de crédibilité (à entretenir et renouveler)",
+    bankDesc:"Votre banque de crédibilité est riche et votre défi n'est plus de la constituer mais de la maintenir vivante. Les experts qui cessent d'accomplir de nouvelles choses finissent par recycler les mêmes histoires. Continuez à alimenter votre banque avec des expériences récentes, des résultats actuels, des apprentissages nouveaux. Votre crédibilité doit rester contemporaine.",
+    recs:[
+      "Votre contenu doit s'appuyer presque exclusivement sur des expériences vécues et des résultats obtenus. Zéro contenu générique.",
+      "Structurez votre expertise en méthodes transmissibles. Écrivez le livre, créez la formation, développez le framework.",
+      "Protégez votre crédibilité avec une vigilance absolue. Comme le montre le cas Chiara Ferragni, une banque impressionnante ne vous protège pas si vos actions contredisent vos valeurs.",
+      "Restez étudiant dans des domaines adjacents. Les meilleurs experts sont des apprenants perpétuels.",
+      "Cherchez des terrains de jeu nouveaux pour tester vos principes dans des contextes variés.",
+      "Identifiez et formez la prochaine génération. Votre rôle inclut désormais de transmettre.",
+      "Acceptez les interviews, invitations et collaborations qui enrichissent votre banque avec des expériences inédites.",
+      "Posez-vous régulièrement cette question : « Ma banque contient-elle des éléments datant de moins de 12 mois ? »"],
+    warn:"Le piège à ce stade : croire que votre crédibilité passée suffit pour toujours. L'expertise a une date de péremption. Continuez à accomplir, à apprendre, à vous renouveler. Et surtout, ne laissez jamais la facilité du contenu généré par IA remplacer la spécificité de votre vécu."}
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentQ = 0;
+let answers = {};
+let animating = false;
+
+// ============================================================
+// HELPERS
+// ============================================================
+function getProfile(score) {
+  return PROFILES.find(p => score >= p.range[0] && score <= p.range[1]) || PROFILES[2];
+}
+
+function computeScore() {
+  let s = 0;
+  for (const qId in answers) {
+    const q = QUESTIONS.find(x => x.id === parseInt(qId));
+    if (q) s += q.opts[answers[qId]].s;
+  }
+  return s;
+}
+
+function scorePct(score) { return Math.round((score / 48) * 100); }
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================================================
+// QUIZ LOGIC
+// ============================================================
+function startQuiz() {
+  currentQ = 0;
+  answers = {};
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  document.getElementById('quiz-counter').textContent = (currentQ + 1) + ' / ' + QUESTIONS.length;
+  document.getElementById('progress-fill').style.width = ((currentQ + 1) / QUESTIONS.length * 100) + '%';
+  document.getElementById('btn-back').disabled = currentQ === 0;
+  document.getElementById('question-text').textContent = q.q;
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn' + (answers[q.id] === i ? ' selected' : '');
+    btn.innerHTML = '<span class="option-letter">' + String.fromCharCode(65 + i) + '</span><span>' + opt.l + '</span>';
+    btn.onclick = () => selectOption(i);
+    container.appendChild(btn);
+  });
+
+  // Animate in
+  const area = document.getElementById('question-area');
+  area.classList.remove('fading');
+}
+
+function selectOption(idx) {
+  if (animating) return;
+  animating = true;
+
+  const q = QUESTIONS[currentQ];
+  answers[q.id] = idx;
+
+  // Highlight selected
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.classList.toggle('selected', i === idx);
+  });
+
+  const area = document.getElementById('question-area');
+
+  setTimeout(() => {
+    area.classList.add('fading');
+
+    setTimeout(() => {
+      if (currentQ < QUESTIONS.length - 1) {
+        currentQ++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+      animating = false;
+    }, 300);
+  }, 200);
+}
+
+function goBack() {
+  if (currentQ > 0 && !animating) {
+    const area = document.getElementById('question-area');
+    area.classList.add('fading');
+    setTimeout(() => {
+      currentQ--;
+      renderQuestion();
+    }, 200);
+  }
+}
+
+// ============================================================
+// RADAR CHART
+// ============================================================
+function buildRadar() {
+  const cats = {};
+  QUESTIONS.forEach(q => {
+    if (answers[q.id] !== undefined) cats[q.cat] = q.opts[answers[q.id]].s;
+  });
+
+  const keys = Object.keys(cats);
+  const n = keys.length;
+  if (n < 3) return '';
+
+  const cx = 160, cy = 160, r = 120, levels = 4;
+
+  const pt = (i, val, max) => {
+    const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+    const d = (val / max) * r;
+    return { x: cx + d * Math.cos(a), y: cy + d * Math.sin(a) };
+  };
+
+  let svg = '<svg viewBox="0 0 320 320">';
+
+  // Grid
+  for (let l = 1; l <= levels; l++) {
+    const pts = [];
+    for (let i = 0; i < n; i++) { const p = pt(i, l, levels); pts.push(p.x+','+p.y); }
+    svg += '<polygon points="'+pts.join(' ')+'" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>';
+  }
+
+  // Spokes
+  for (let i = 0; i < n; i++) {
+    const p = pt(i, levels, levels);
+    svg += '<line x1="'+cx+'" y1="'+cy+'" x2="'+p.x+'" y2="'+p.y+'" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>';
+  }
+
+  // Data
+  const dataPts = keys.map((k, i) => pt(i, cats[k], 4));
+  const path = dataPts.map((p, i) => (i===0?'M':'L')+p.x+','+p.y).join(' ') + 'Z';
+  svg += '<path d="'+path+'" fill="rgba(139,92,246,0.2)" stroke="#8B5CF6" stroke-width="2"/>';
+
+  // Dots
+  dataPts.forEach(p => {
+    svg += '<circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="#8B5CF6" stroke="#1a1a2e" stroke-width="2"/>';
+  });
+
+  // Labels
+  keys.forEach((k, i) => {
+    const p = pt(i, levels + 0.95, levels);
+    const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+    const anchor = Math.abs(Math.cos(a)) < 0.3 ? 'middle' : Math.cos(a) > 0 ? 'start' : 'end';
+    svg += '<text x="'+p.x+'" y="'+p.y+'" text-anchor="'+anchor+'" dominant-baseline="middle" style="font-size:9px;fill:rgba(255,255,255,0.5);font-family:DM Sans,sans-serif">'+CAT_LABELS[k]+'</text>';
+  });
+
+  svg += '</svg>';
+  return svg;
+}
+
+// ============================================================
+// RESULTS
+// ============================================================
+function showResults() {
+  const score = computeScore();
+  const pct = scorePct(score);
+  const prof = getProfile(score);
+
+  const dimColor = (s) => s <= 1 ? '#3B82F6' : s <= 2 ? '#8B5CF6' : s <= 3 ? '#F59E0B' : '#EF4444';
+
+  let dims = '';
+  QUESTIONS.forEach(q => {
+    const ai = answers[q.id];
+    const sc = ai !== undefined ? q.opts[ai].s : 0;
+    const w = (sc / 4) * 100;
+    dims += `
+      <div class="dim-item">
+        <div class="dim-header">
+          <span class="dim-label">${CAT_LABELS[q.cat]}</span>
+          <span class="dim-score" style="color:${dimColor(sc)}">${sc} / 4</span>
+        </div>
+        <div class="dim-track"><div class="dim-fill" style="width:${w}%;background:${dimColor(sc)}"></div></div>
+      </div>`;
+  });
+
+  let recs = '';
+  prof.recs.forEach((r, i) => {
+    recs += `
+      <div class="rec-item">
+        <span class="rec-num" style="background:${prof.color}12;border:1px solid ${prof.color}25;color:${prof.color}">${i+1}</span>
+        <span class="rec-text">${r}</span>
+      </div>`;
+  });
+
+  let spectrumLabels = '';
+  PROFILES.forEach(p => {
+    const active = p.id === prof.id;
+    spectrumLabels += `<span class="spectrum-label${active?' active':''}" style="color:${active ? p.color : 'rgba(255,255,255,0.25)'}">${p.label}</span>`;
+  });
+
+  const html = `
+    <div class="fade-in">
+      <!-- Header -->
+      <div class="result-header">
+        <div class="result-emoji" style="filter:drop-shadow(0 0 20px ${prof.color}50)">${prof.emoji}</div>
+        <div class="result-badge" style="background:${prof.color}15;border:1px solid ${prof.color}30;color:${prof.color}">Votre profil</div>
+        <h1 class="result-title">${prof.label}</h1>
+        <p class="result-tagline" style="color:${prof.color}">${prof.tagline}</p>
+        <p class="result-score">Score : ${score} / 48</p>
+      </div>
+
+      <!-- Spectrum -->
+      <div class="spectrum">
+        <div class="spectrum-labels">${spectrumLabels}</div>
+        <div class="spectrum-track"></div>
+        <div class="spectrum-fill" style="clip-path:inset(0 ${100-pct}% 0 0)"></div>
+        <div class="spectrum-cursor" style="left:calc(${pct}% - 10px);background:${prof.color};box-shadow:0 0 16px ${prof.color}60"></div>
+      </div>
+
+      <!-- Description -->
+      <div class="card">
+        <p>${prof.desc}</p>
+      </div>
+
+      <!-- Radar -->
+      <div class="card">
+        <h3 class="card-title" style="text-align:center">Votre profil détaillé</h3>
+        <div class="radar-container">${buildRadar()}</div>
+      </div>
+
+      <!-- Bank -->
+      <div class="bank-card" style="background:${prof.color}08;border:1px solid ${prof.color}20">
+        <div class="bank-tag" style="background:${prof.color}15;color:${prof.color}">VOTRE BANQUE PRIORITAIRE</div>
+        <h3 class="bank-title">${prof.bank}</h3>
+        <p class="bank-desc">${prof.bankDesc}</p>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="card">
+        <h3 class="card-title">Vos actions recommandées</h3>
+        ${recs}
+      </div>
+
+      <!-- Warning -->
+      <div class="warning-card">
+        <div class="warning-header">
+          <span style="font-size:18px">⚠️</span>
+          <span class="warning-label">Le piège à éviter</span>
+        </div>
+        <p class="warning-text">${prof.warn}</p>
+      </div>
+
+      <!-- Dimensions -->
+      <div class="card">
+        <h3 class="card-title">Détail par dimension</h3>
+        ${dims}
+      </div>
+
+      <!-- Footer -->
+      <div class="result-footer">
+        <button class="btn-restart" onclick="startQuiz()">Recommencer le diagnostic</button>
+        <p class="footer-credit">Chapitre 2 · « Pourquoi devrait-on vous écouter ? »<br>Comment démarrer votre marque personnelle</p>
+      </div>
+    </div>`;
+
+  document.getElementById('screen-result').innerHTML = html;
+  showScreen('result');
+}
+</script>
+</body>
+</html>
